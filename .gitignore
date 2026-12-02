@@ -1,0 +1,11 @@
+﻿node_modules/
+dist/
+.wrangler/
+.wrangler-dryrun/
+.dev.vars
+.env
+.env.*
+!.env.example
+.talia/
+*.log
+.DS_Store

@@ -1,0 +1,19 @@
+{
+  "name": "cyberbrain",
+  "version": "0.0.0",
+  "private": true,
+  "description": "CyberBrain: Second Brain per Cyber Security (monorepo)",
+  "packageManager": "pnpm@9.12.0",
+  "engines": {
+    "node": ">=20.11.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "test": "pnpm -r --if-present run test",
+    "lint": "pnpm -r --if-present run lint",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "check:wrangler": "pnpm --filter @cyberbrain/api run check:wrangler",
+    "preflight": "pnpm check:secrets && pnpm typecheck && pnpm test && pnpm check:wrangler"
+  }
+}

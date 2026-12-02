@@ -1,0 +1,35 @@
+name: preflight
+
+# Nessuna credenziale Cloudflare in CI: il job non deploya e non crea risorse.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: 1. check segreti (grep/regole, 0 risultati)
+        run: pnpm check:secrets
+      - name: 2. typecheck (tsc exit 0)
+        run: pnpm typecheck
+      - name: 3. test (vitest exit 0)
+        run: pnpm test
+      - name: 4. wrangler deploy --dry-run (exit 0, nessuna risorsa remota)
+        run: pnpm check:wrangler
+        env:
+          CLOUDFLARE_API_TOKEN: ""

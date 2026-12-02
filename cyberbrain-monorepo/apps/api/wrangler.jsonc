@@ -1,0 +1,68 @@
+{
+  // Configurazione Wrangler. Nessuna risorsa remota viene creata o deployata
+  // da questo file: i comandi usati in CI sono solo "wrangler deploy --dry-run".
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cyberbrain-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // Valori di base (ambiente dev). Staging e prod ereditano la struttura
+  // ma hanno binding con nomi distinti; gli ID reali (D1, R2, Queue)
+  // vanno inseriti solo dopo approvazione esplicita dell'utente.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cyberbrain-dev",
+      "database_id": "REPLACE_WITH_LOCAL_PLACEHOLDER"
+    }
+  ],
+  "r2_buckets": [
+    { "binding": "DOCS", "bucket_name": "cyberbrain-dev-docs" }
+  ],
+  "queues": {
+    "producers": [{ "binding": "INGEST_Q", "queue": "cyberbrain-dev-ingest" }],
+    "consumers": [{ "queue": "cyberbrain-dev-ingest", "max_batch_size": 10 }]
+  },
+
+  "env": {
+    "dev": {
+      "name": "cyberbrain-dev",
+      "d1_databases": [
+        { "binding": "DB", "database_name": "cyberbrain-dev", "database_id": "REPLACE_WITH_LOCAL_PLACEHOLDER" }
+      ],
+      "r2_buckets": [{ "binding": "DOCS", "bucket_name": "cyberbrain-dev-docs" }],
+      "queues": {
+        "producers": [{ "binding": "INGEST_Q", "queue": "cyberbrain-dev-ingest" }],
+        "consumers": [{ "queue": "cyberbrain-dev-ingest", "max_batch_size": 10 }]
+      },
+      // Solo qui (search-design.md §5.1): principale fittizio per la demo
+      // locale di POST /api/search finché l'autenticazione vera non esiste
+      // (Task 9). Staging/prod non hanno questa var ⇒ 401 fail-closed.
+      "vars": { "DEV_OWNER_ID": "dev-owner-local" }
+    },
+    "staging": {
+      "name": "cyberbrain-staging",
+      "d1_databases": [
+        { "binding": "DB", "database_name": "cyberbrain-staging", "database_id": "REPLACE_WITH_LOCAL_PLACEHOLDER" }
+      ],
+      "r2_buckets": [{ "binding": "DOCS", "bucket_name": "cyberbrain-staging-docs" }],
+      "queues": {
+        "producers": [{ "binding": "INGEST_Q", "queue": "cyberbrain-staging-ingest" }],
+        "consumers": [{ "queue": "cyberbrain-staging-ingest", "max_batch_size": 10 }]
+      }
+    },
+    "prod": {
+      "name": "cyberbrain-prod",
+      "d1_databases": [
+        { "binding": "DB", "database_name": "cyberbrain-prod", "database_id": "REPLACE_WITH_LOCAL_PLACEHOLDER" }
+      ],
+      "r2_buckets": [{ "binding": "DOCS", "bucket_name": "cyberbrain-prod-docs" }],
+      "queues": {
+        "producers": [{ "binding": "INGEST_Q", "queue": "cyberbrain-prod-ingest" }],
+        "consumers": [{ "queue": "cyberbrain-prod-ingest", "max_batch_size": 10 }]
+      }
+    }
+  }
+}
