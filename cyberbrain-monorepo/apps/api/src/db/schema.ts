@@ -409,6 +409,12 @@ export const concepts = sqliteTable(
       .notNull()
       .default("unverified"),
     createdAt: text("created_at").notNull(),
+    // Aggiunte in 0005_review_queue_audit.sql (Task 6, fase 1): assenti nel
+    // DDL originale di Task 3, necessarie perché l'endpoint di revisione
+    // tracci "chi" e "quando" ha approvato/rifiutato un concetto, non solo
+    // `review_status`. Stesso invariante di `derived_items`.
+    reviewedBy: text("reviewed_by"),
+    reviewedAt: text("reviewed_at"),
   },
   (table) => ({
     ownerTypeLabelUnique: uniqueIndex("concepts_owner_id_concept_type_label_unique").on(
@@ -425,6 +431,10 @@ export const concepts = sqliteTable(
     reviewStatusCheck: check(
       "concepts_review_status_check",
       sql`${table.reviewStatus} IN ('unverified', 'approved', 'rejected')`,
+    ),
+    reviewedAtCheck: check(
+      "concepts_reviewed_at_check",
+      sql`(${table.reviewStatus} = 'unverified') = (${table.reviewedAt} IS NULL)`,
     ),
   }),
 );
@@ -478,6 +488,10 @@ export const edges = sqliteTable(
       .default("unverified"),
     confidence: real("confidence"), // solo per archi proposti dall'AI
     createdAt: text("created_at").notNull(),
+    // Aggiunte in 0005_review_queue_audit.sql (Task 6, fase 1): vedi nota su
+    // `concepts` sopra, stesso motivo.
+    reviewedBy: text("reviewed_by"),
+    reviewedAt: text("reviewed_at"),
   },
   (table) => ({
     srcDstRelationUnique: uniqueIndex("edges_src_id_dst_id_relation_unique").on(
@@ -499,6 +513,10 @@ export const edges = sqliteTable(
     confidenceOnlyAiCheck: check(
       "edges_confidence_only_ai_check",
       sql`${table.origin} = 'ai_claim' OR ${table.confidence} IS NULL`,
+    ),
+    reviewedAtCheck: check(
+      "edges_reviewed_at_check",
+      sql`(${table.reviewStatus} = 'unverified') = (${table.reviewedAt} IS NULL)`,
     ),
   }),
 );
