@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+/*
+ * Task 8 [Learning] — base stilistica.
+ * Nessun colore come unico canale di stato (vedi apps/web/docs/learning-ux.md §1, §8):
+ * le utility di testo/icona restano obbligatorie nei componenti, non qui.
+ */
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+}
